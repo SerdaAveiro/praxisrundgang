@@ -54,7 +54,7 @@ button { cursor: pointer; }
 .hint { color: var(--mute); font-size: 15px; margin: 6px 0; }
 .empty { color: var(--mute); font-style: italic; }
 .lead { color: var(--mute); max-width: 72ch; margin: 0 0 18px; font-size: 18px; }
-.loading { padding: 40px 16px; text-align: center; color: var(--mute); }
+.loading, .booting { padding: 40px 16px; text-align: center; color: var(--mute); }
 .grow { flex: 1; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
 

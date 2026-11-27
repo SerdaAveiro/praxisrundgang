@@ -43,7 +43,7 @@ function setPath(obj, path, val) {
     if (o[ks[i]] == null) o[ks[i]] = /^\d+$/.test(ks[i + 1]) ? [] : {};
     o = o[ks[i]];
   }
-  o[ks.at(-1)] = val;
+  o[ks[ks.length - 1]] = val;
 }
 
 const field = (label, key, val, ph = '') =>

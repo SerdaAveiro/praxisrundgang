@@ -104,6 +104,9 @@ function registerSW() {
 }
 
 async function boot() {
+  // Programmteile sind geladen: Ladehinweis ersetzen, damit die Selbstreparatur in index.html nicht anspringt.
+  const ld = document.querySelector('main .loading');
+  if (ld) { ld.className = 'booting'; ld.textContent = 'Der Rundgang wird vorbereitet …'; }
   try {
     await loadAll();
   } catch (e) {

@@ -243,7 +243,7 @@ GitHub Pages ist kostenlos und braucht keine Programmierkenntnisse. Alles geht i
 | Bild wird beim Hochladen abgelehnt | Als JPG/PNG speichern (z. B. in der Fotos-App „Exportieren“). |
 | „Der Speicher dieses Geräts ist voll“ | Videos verkleinern, nicht benötigte Räume/Medien löschen. |
 | Import meldet „keine tour.json gefunden“ | Nur ZIP-Dateien verwenden, die mit „Rundgang exportieren“ erstellt wurden. |
-| Seite bleibt bei „wird geladen“ bzw. zeigt „konnte nicht vollständig geladen werden“ | „Seite neu laden“ antippen – Markierungen bleiben erhalten. |
+| Seite bleibt bei „wird geladen“ hängen | Die Seite repariert sich nach einigen Sekunden selbst (Offline-Speicher wird geleert, Markierungen bleiben erhalten). Hilft das nicht: Internetverbindung prüfen und „Seite neu laden“ antippen. Notfalls in den iPad-Einstellungen unter Safari → Erweitert → Website-Daten die Daten von „github.io“ löschen (dann sind allerdings auch die Markierungen weg – vorher „Sicherung speichern“). |
 | iPads zeigen nach einer Änderung noch den alten Rundgang | Startseite öffnen → „Jetzt laden“; oder Editor → „rundgang.zip jetzt laden“. |
 | Passwort vergessen | In einem frischen Browser (z. B. privates Fenster am Mac) die Adresse öffnen – dort gilt der Beispiel-Rundgang mit `eucken`. Anmelden, im Editor Ihren exportierten Rundgang importieren und, **ohne sich abzumelden**, unter „Allgemein“ ein neues Passwort setzen. Danach neu exportieren. |
 

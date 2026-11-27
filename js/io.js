@@ -8,7 +8,7 @@ import { download, slug, today, toast } from './util.js';
 const EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/svg+xml': '.svg', 'image/webp': '.webp', 'image/gif': '.gif', 'image/heic': '.heic', 'image/heif': '.heif', 'video/mp4': '.mp4', 'video/quicktime': '.mov', 'video/webm': '.webm' };
 
 export async function buildTourZip(onProgress) {
-  const tour = structuredClone(App.tour);
+  const tour = JSON.parse(JSON.stringify(App.tour));
   delete tour.localEdits;
   const entries = [];
   const media = [];

@@ -263,7 +263,7 @@ export function frameMediaAt(room, m) {
       acc += Math.max(0.5, +f.dur || 3);
       if ((m.t || 0) < acc) return f.media;
     }
-    return c.frames?.at(-1)?.media || null;
+    return c.frames?.[c.frames.length - 1]?.media || null;
   }
   const items = frameItems(room);
   return items[m.frame || 0]?.media || null;
