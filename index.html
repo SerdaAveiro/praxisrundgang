@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Praxis Dr. Eucken · Virtueller Rundgang</title>
+<meta name="description" content="Virtueller Praxisrundgang für den Unterricht: Werbe-Entwürfe untersuchen und markieren.">
+<meta name="theme-color" content="#060c18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Praxisrundgang">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top" id="top"><span class="brand">Praxis Dr. Eucken · Virtueller Rundgang</span></header>
+<div id="banner"></div>
+<main id="main"><p class="loading">Der Rundgang wird geladen …</p></main>
+<footer class="foot">Fiktive Unterrichtsmaterialien, KI-gestützt erstellt. Alle Personen, Praxen und Inhalte sind ausgedacht.</footer>
+<noscript><p class="loading">Bitte aktivieren Sie JavaScript, um den Rundgang zu nutzen.</p></noscript>
+<script type="module" src="js/main.js"></script>
+<script>
+  // Falls bei schlechtem WLAN ein Teil der App nicht geladen wurde: Hinweis mit Neu-laden-Knopf.
+  setTimeout(function () {
+    var l = document.querySelector('main .loading');
+    if (!l) return;
+    l.innerHTML = 'Der Rundgang konnte nicht vollständig geladen werden. Ihre Markierungen sind nicht verloren.<br><br>' +
+      '<button type="button" class="btn primary" onclick="location.reload()">Seite neu laden</button>';
+  }, 9000);
+</script>
+</body>
+</html>
