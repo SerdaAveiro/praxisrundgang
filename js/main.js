@@ -1,13 +1,13 @@
 // Einstieg: Laden, Navigation, Kopfleiste.
 import { $, esc, toast, nav } from './util.js';
 import { storage } from './db.js';
-import { App, loadAll, normalizeTour, saveSettings, saveTour, currentGroup, roomById, resultByKey, securePassword, SAMPLE_VERSION } from './store.js';
+import { App, loadAll, normalizeTour, saveSettings, saveTour, currentGroup, roomById, resultByKey, securePassword, SAMPLE_VERSION, migrateResults } from './store.js';
 import { installSample, loadRemoteTour, checkRemote } from './io.js';
 import { renderStation, destroyStation } from './station.js';
 import { closeSheet } from './sheet.js';
 import { renderStart, renderPlan, renderResults } from './pages.js';
 import { renderEditor } from './editor.js';
-import { renderEval, renderSolutions } from './teacher.js';
+import { renderEval, renderSolutions, renderCategories } from './teacher.js';
 
 let currentRoute = '';
 
@@ -25,6 +25,7 @@ function renderHeader(name) {
       <a class="pill${name === 'ergebnis' ? ' on' : ''}" href="#/ergebnis">Ergebnis</a>
       ${t.unlocked ? `<span class="tgroup" aria-label="Lehrkraft">
         <a class="pill t${name === 'loesungen' ? ' on' : ''}" href="#/loesungen">Lösungen</a>
+        <a class="pill t${name === 'kategorien' ? ' on' : ''}" href="#/kategorien">Nach Kategorien</a>
         <button type="button" class="pill t" id="hOverlay" aria-pressed="${t.overlay}">Musterlösung ${t.overlay ? 'an' : 'aus'}</button>
         <a class="pill t${name === 'auswertung' ? ' on' : ''}" href="#/auswertung">Auswertung</a>
         <a class="pill t${name === 'editor' ? ' on' : ''}" href="#/editor">Editor</a>
@@ -69,7 +70,7 @@ export function route() {
   let arg2 = arg;
   if (!rawName && currentGroup() && roomById(currentGroup().room)) { name = 'raum'; arg2 = currentGroup().room; }
   const t = App.teacher;
-  if ((name === 'editor' || name === 'auswertung' || name === 'loesungen') && !t.unlocked) {
+  if ((name === 'editor' || name === 'auswertung' || name === 'loesungen' || name === 'kategorien') && !t.unlocked) {
     toast('Bitte melden Sie sich zuerst unten auf der Startseite unter „Lehrkraft“ mit dem Passwort an.');
     name = 'start';
   }
@@ -89,6 +90,7 @@ export function route() {
     else if (name === 'editor') renderEditor(main);
     else if (name === 'auswertung') renderEval(main);
     else if (name === 'loesungen') renderSolutions(main);
+    else if (name === 'kategorien') renderCategories(main);
     else renderStart(main);
   } catch (e) {
     console.error(e);
@@ -133,7 +135,8 @@ async function boot() {
   // Unveränderten Beispiel-Rundgang einer älteren Fassung automatisch erneuern
   const t0 = App.tour;
   if (t0 && !t0.localEdits && (t0.isSample || t0.rooms?.some((r) => r.id === 'r-buero')) && t0.sampleVersion !== SAMPLE_VERSION) {
-    try { await installSample(); } catch (e) { console.warn(e); }
+    const from = t0.sampleVersion || 1;
+    try { await installSample(); await migrateResults(from); } catch (e) { console.warn(e); }
   }
   const roomsBefore = App.tour.rooms.length;
   normalizeTour(App.tour);

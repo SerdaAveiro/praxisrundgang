@@ -1,6 +1,6 @@
 // Eingabe-Panel von unten für Markierungen (ersetzt alert/prompt/confirm).
 import { esc, icon, armConfirm } from './util.js';
-import { CATS, SOL_DECISIONS, catText } from './store.js';
+import { CATS, SOL_DECISIONS, catText, isOk } from './store.js';
 
 let el = null;
 let cfg = null;
@@ -22,7 +22,7 @@ function ensure() {
     if (!b) return;
     const g = b.dataset.g;
     const on = b.getAttribute('aria-pressed') === 'true';
-    if (g !== 'q') el.querySelectorAll(`.chip[data-g="${g}"]`).forEach((x) => x.setAttribute('aria-pressed', 'false'));
+    if (g !== 'q' && g !== 'ok') el.querySelectorAll(`.chip[data-g="${g}"]`).forEach((x) => x.setAttribute('aria-pressed', 'false'));
     b.setAttribute('aria-pressed', String(!on));
   });
 }
@@ -45,15 +45,16 @@ export function openSheet(c) {
       ro('Inhalt der Stelle', m.desc) +
       ro(c.solution ? 'Erwartete Notiz (Erarbeitung 1)' : 'Notiz', m.note) +
       (m.q ? ro('Hinweis', 'als unsicher markiert („?“)') : '') +
-      ro('Kategorie', catText(m)) +
+      ro('Kategorie', isOk(m) ? 'unproblematisch – muss nicht markiert werden' : catText(m)) +
       ro('Begründung', m.why) +
       ro('Entscheidung', m.decision ? m.decision + (m.decisionNote ? ` – ${m.decisionNote}` : '') : '') +
       `<div class="sh-act"><span class="grow"></span><button type="button" class="btn primary" id="shCancel">Schließen</button></div>`;
   } else {
     const cats = c.cats
       ? `<div class="sh-sec"><strong class="lbl">Kategorie</strong><div class="chips">${CATS.map((k) => chip('cat', k, m.cat === k, `ck-${k.slice(0, 1)}`)).join('')}</div>
-        ${c.solution ? `<strong class="lbl">Zusätzliche Kategorie (optional)</strong><div class="chips">${CATS.filter((k) => k !== 'erlaubt').map((k) => chip('cat2', k, m.cat2 === k)).join('')}</div>` : ''}
-        <label class="lbl" for="shWhy">Begründung${c.solution ? '' : ' (Prüffrage oder Merkmal aus M8.5)'}</label>
+        ${c.solution ? `<strong class="lbl">Zusätzliche Kategorie (optional)</strong><div class="chips">${CATS.map((k) => chip('cat2', k, m.cat2 === k)).join('')}</div>
+          <div class="chips"><button type="button" class="chip okchip" data-g="ok" aria-pressed="${!!m.ok}">unproblematisch (muss nicht markiert werden)</button></div>` : ''}
+        <label class="lbl" for="shWhy">Begründung${c.solution ? '' : ' (Prüffrage oder Merkmal aus dem Infoblatt M8.5)'}</label>
         <textarea id="shWhy" rows="2" placeholder="Die Stelle ist …, weil …">${esc(m.why)}</textarea></div>`
       : '';
     const sol = c.solution
@@ -68,6 +69,7 @@ export function openSheet(c) {
       ${cats}${sol}
       <div class="sh-act">
         ${c.canDelete ? '<button type="button" class="btn danger" id="shDel">Löschen</button>' : ''}
+        ${c.canWithdraw ? '<button type="button" class="btn ok" id="shWithdraw">Doch unproblematisch – Markierung zurücknehmen</button>' : ''}
         ${c.canMove ? '<button type="button" class="btn" id="shMove">Verschieben</button>' : ''}
         <span class="grow"></span>
         <button type="button" class="btn" id="shCancel">Abbrechen</button>
@@ -102,6 +104,15 @@ export function openSheet(c) {
       f.onClose?.();
     });
   }
+  const wd = el.querySelector('#shWithdraw');
+  if (wd) {
+    armConfirm(wd, 'Wirklich zurücknehmen? Noch einmal tippen', () => {
+      const f = cfg;
+      hide();
+      (f.onWithdraw || f.onDelete)?.();
+      f.onClose?.();
+    });
+  }
   const mv = el.querySelector('#shMove');
   if (mv) {
     mv.onclick = () => {
@@ -123,7 +134,10 @@ function collect(c) {
   if (c.cats) {
     v.cat = pick('cat');
     v.why = el.querySelector('#shWhy').value.trim();
-    if (c.solution) v.cat2 = pick('cat2');
+    if (c.solution) {
+      v.cat2 = pick('cat2');
+      v.ok = el.querySelector('.chip[data-g="ok"]')?.getAttribute('aria-pressed') === 'true';
+    }
   }
   if (c.solution) {
     v.decision = pick('decision');

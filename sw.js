@@ -2,7 +2,7 @@
 // Strategie „Netz zuerst“: Online wird immer die aktuelle Fassung geladen (keine Mischung
 // alter und neuer Dateien). Nur ohne Netz oder bei sehr langsamem WLAN kommt der Offline-Speicher.
 // Bei Änderungen an der App die Versionsnummer erhöhen.
-const CACHE = 'praxisrundgang-v5';
+const CACHE = 'praxisrundgang-v6';
 const SHELL = [
   './', './index.html', './css/app.css', './manifest.webmanifest',
   './favicon.ico', './icons/icon.svg', './icons/icon-180.png', './icons/icon-512.png',

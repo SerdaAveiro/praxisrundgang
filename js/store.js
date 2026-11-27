@@ -2,7 +2,9 @@
 import { dbGet, dbPut, dbDel, dbEntries } from './db.js';
 import { toast, fmtTime, uid, passwordHash } from './util.js';
 
-export const CATS = ['anpreisend', 'irreführend', 'vergleichend', 'erlaubt'];
+export const CATS = ['anpreisend', 'irreführend', 'vergleichend'];
+/** Unproblematische Inhalte der Musterlösung (sichtbar, müssen nicht markiert werden) */
+export const isOk = (m) => !!(m && (m.ok || m.cat === 'erlaubt'));
 export const DECISIONS = ['freigeben', 'erst nach Überarbeitung freigeben', 'nicht freigeben'];
 export const SOL_DECISIONS = ['behalten', 'ändern', 'streichen'];
 export const DEVICES = {
@@ -27,9 +29,10 @@ export const App = {
   teacher: { unlocked: false, overlay: false, editSolution: false, viewKey: null },
   remoteUpdate: null,
   lastSaved: null,
+  pendingJump: null,
 };
 
-export const SAMPLE_VERSION = 3;
+export const SAMPLE_VERSION = 4;
 
 export function storageError(e) {
   if (e && (e.name === 'QuotaExceededError' || /quota/i.test(e.message || ''))) {
@@ -351,6 +354,31 @@ export async function gcMedia() {
       App.media.delete(id);
     } catch (e) {
       console.warn(e);
+    }
+  }
+}
+
+/** Nach dem Wechsel auf eine neue Fassung des Beispiel-Rundgangs veraltete Markierungen still verwerfen. */
+export async function migrateResults(fromVersion) {
+  if (!fromVersion || fromVersion >= SAMPLE_VERSION) return;
+  const pause = roomById('r-pause');
+  let dur = 0;
+  for (const f of pause?.content?.frames || []) dur += Math.max(0.5, +f.dur || 3);
+  for (const r of App.results.values()) {
+    const before = r.marks.length;
+    r.marks = r.marks.filter((m) => {
+      const room = roomById(m.room);
+      if (!room) return false;
+      if (m.kind === 'text') return !!resolveText(room, m);
+      if (m.room === 'r-pause' && fromVersion < 4 && room.content?.source === 'frames') {
+        const t = m.t || 0;
+        if (t >= 8 || t > dur) return false; // alte Szene „Wartezimmer“ (T3) und alles hinter dem neuen Ende
+      }
+      return true;
+    });
+    r.marks.forEach((m) => { if (m.cat === 'erlaubt') m.cat = ''; });
+    if (r.marks.length !== before || true) { // immer speichern (auch die Kategorie-Bereinigung)
+      try { await dbPut('results', r.groupId, r); } catch (e) { console.warn(e); }
     }
   }
 }

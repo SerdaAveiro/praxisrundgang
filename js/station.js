@@ -2,7 +2,7 @@
 import { $, $$, esc, uid, clamp, round2, fmtTime, toast, icon } from './util.js';
 import {
   App, activeSource, roomMarks, overlayOn, isTimed, frameItems, hasMediaContent, fieldText, resolveText,
-  whereLabel, catText, catKey, mediaUrl, mediaAr,
+  whereLabel, catText, catKey, mediaUrl, mediaAr, isOk,
 } from './store.js';
 import { openSheet } from './sheet.js';
 import { saveBackup } from './io.js';
@@ -10,8 +10,8 @@ import { openRoomInEditor } from './editor.js';
 
 let ctx = null;
 
-const HINT_P1 = 'So geht’s: Video anhalten · auf die auffällige Stelle tippen · kurz notieren, warum. Bei Texten ein Wort antippen. Unsicher? „?“ wählen.';
-const HINT_P2 = 'Tippen Sie jede Markierung an, wählen Sie eine Kategorie (M8.5) und begründen Sie in einem Satz.';
+const HINT_P1 = 'Markieren Sie alle Stellen, die so nicht veröffentlicht werden dürften, und notieren Sie, warum. Unproblematische Inhalte müssen Sie nicht markieren. Unsichere Stellen markieren Sie mit „?“.';
+const HINT_P2 = 'Ordnen Sie jede Markierung mithilfe des Infoblatts einer der drei Formen verbotener Werbung zu und begründen Sie. Erweist sich eine Markierung als unproblematisch, nehmen Sie sie zurück. Prüfen Sie, ob Sie eine Stelle übersehen haben.';
 const HINT_SOL = 'Sie bearbeiten die Musterlösung: markieren wie die Schülerinnen, dann Kategorie, Begründung und Entscheidung eintragen.';
 
 const showCats = () => !!ctx && (ctx.src.kind !== 'group' || App.settings.phase === 2);
@@ -56,6 +56,11 @@ export function renderStation(main, room) {
   ctx.onSaved = () => updateSaved();
   document.addEventListener('praxis-saved', ctx.onSaved);
   refresh();
+  if (App.pendingJump) {
+    const target = ctx.src.list.find((m) => m.id === App.pendingJump && m.room === room.id);
+    App.pendingJump = null;
+    if (target) { ctx.started = true; updateBigPlay(); setTimeout(() => ctx && jump(target), 150); return; }
+  }
   if (ctx.player?.auto) ctx.player.play();
 }
 
@@ -430,7 +435,7 @@ function renderPins(force) {
   if (!force && sig === ctx.sig) return;
   ctx.sig = sig;
   box.innerHTML = items
-    .map(([m, n, k]) => `<button type="button" class="pin ${k}${m.q ? ' q' : ''}${m.id === ctx.moveId ? ' moving' : ''}" data-id="${m.id}" data-kind="${k}" style="left:${m.x}%;top:${m.y}%" aria-label="${k === 'sol' ? 'Musterlösung' : 'Markierung'} ${esc(n)}"><span>${esc(n)}${m.q ? '?' : ''}</span>${k === 'sol' && m.cat ? `<em class="cat-${catKey(m.cat)}">${esc(catText(m))}</em>` : ''}</button>`)
+    .map(([m, n, k]) => `<button type="button" class="pin ${k}${m.q ? ' q' : ''}${k === 'sol' && isOk(m) ? ' okpin' : ''}${m.id === ctx.moveId ? ' moving' : ''}" data-id="${m.id}" data-kind="${k}" style="left:${m.x}%;top:${m.y}%" aria-label="${k === 'sol' ? 'Musterlösung' : 'Markierung'} ${esc(n)}"><span>${esc(n)}${m.q ? '?' : ''}</span>${k === 'sol' ? (isOk(m) ? '<em class="okt">unproblematisch</em>' : m.cat ? `<em class="cat-${catKey(m.cat)}">${esc(catText(m))}</em>` : '') : ''}</button>`)
     .join('');
 }
 
@@ -641,7 +646,7 @@ function paintTexts() {
       }
     });
     sol.forEach((m) => {
-      if (m.kind === 'text' && m.field === field) apply(m, ['hls'], `<button type="button" class="tb sol" data-sol="${m.id}">${esc(m.label || 'M')}</button>`);
+      if (m.kind === 'text' && m.field === field) apply(m, [isOk(m) ? 'hlok' : 'hls'], `<button type="button" class="tb sol${isOk(m) ? ' okpin' : ''}" data-sol="${m.id}">${esc(m.label || 'M')}</button>`);
     });
   });
   paintSel();
@@ -799,7 +804,16 @@ function openEditor(m, isNew) {
     cats: showCats(),
     solution: sol,
     canMove: !isNew && m.kind === 'pin',
-    canDelete: !isNew,
+    canDelete: !isNew && !(ctx.src.kind === 'group' && App.settings.phase === 2),
+    canWithdraw: !isNew && ctx.src.kind === 'group' && App.settings.phase === 2,
+    onWithdraw() {
+      if (!ctx) return;
+      const i = ctx.src.list.indexOf(m);
+      if (i >= 0) ctx.src.list.splice(i, 1);
+      persist();
+      refresh();
+      toast('Markierung zurückgenommen – die Stelle ist unproblematisch.');
+    },
     onSave(v) {
       if (!ctx) return;
       Object.assign(m, v);
@@ -873,13 +887,13 @@ function onSideClick(e) {
 
 function itemHtml(m, n, { cats, sol, overlay }) {
   const where = whereLabel(ctx.room, m);
-  return `<li><button type="button" class="mitem${m.q ? ' q' : ''}${overlay ? ' sol' : ''}" data-${overlay ? 'sol' : 'jump'}="${m.id}">
+  return `<li><button type="button" class="mitem${m.q ? ' q' : ''}${overlay ? ' sol' : ''}${sol && isOk(m) ? ' okitem' : ''}" data-${overlay ? 'sol' : 'jump'}="${m.id}">
     <span class="mnum">${esc(n)}${m.q ? '?' : ''}</span>
     <span class="mbody"><b>${esc(where)}</b>
       ${m.kind === 'text' ? `<i>„${esc(m.quote)}“</i>` : ''}
       ${sol && m.desc && m.kind !== 'text' ? `<span>${esc(m.desc)}</span>` : ''}
       ${m.note ? `<span>${sol ? 'Erwartete Notiz: ' : ''}${esc(m.note)}</span>` : sol ? '' : '<span class="empty">noch keine Notiz</span>'}
-      ${cats ? `<small>${m.cat ? `<span class="cat cat-${catKey(m.cat)}">${esc(catText(m))}</span>` : 'noch nicht eingeordnet'}${m.why ? ` – ${esc(m.why)}` : ''}</small>` : ''}
+      ${cats ? `<small>${sol && isOk(m) ? '<span class="cat okcat">unproblematisch</span>' : m.cat ? `<span class="cat cat-${catKey(m.cat)}">${esc(catText(m))}</span>` : 'noch nicht eingeordnet'}${m.why ? ` – ${esc(m.why)}` : ''}</small>` : ''}
       ${sol && m.decision ? `<small>Entscheidung: ${esc(m.decision)}${m.decisionNote ? ` (${esc(m.decisionNote)})` : ''}</small>` : ''}
     </span></button></li>`;
 }
@@ -900,11 +914,14 @@ function renderSide() {
     ? `<ol class="mlist">${own.map((m, i) => itemHtml(m, isSol ? m.label || String(i + 1) : String(i + 1), { cats: showCats(), sol: isSol })).join('')}</ol>`
     : '<p class="empty">Noch keine Markierungen.</p>';
   if (overlayOn()) {
-    const sol = roomMarks(App.tour.solution, ctx.room.id);
-    h += '<h2 class="sol-h">Musterlösung</h2>';
-    h += sol.length
-      ? `<ol class="mlist">${sol.map((m) => itemHtml(m, m.label || 'M', { cats: true, sol: true, overlay: true })).join('')}</ol>`
+    const all = roomMarks(App.tour.solution, ctx.room.id);
+    const prob = all.filter((m) => !isOk(m));
+    const ok = all.filter(isOk);
+    h += `<h2 class="sol-h">Musterlösung · ${prob.length} problematische Stellen</h2>`;
+    h += prob.length
+      ? `<ol class="mlist">${prob.map((m) => itemHtml(m, m.label || 'M', { cats: true, sol: true, overlay: true })).join('')}</ol>`
       : '<p class="empty">Für diesen Raum ist keine Musterlösung angelegt.</p>';
+    if (ok.length) h += `<h3 class="ok-h">Unproblematisch (muss nicht markiert werden)</h3><ol class="mlist">${ok.map((m) => itemHtml(m, m.label || '–', { cats: true, sol: true, overlay: true })).join('')}</ol>`;
   }
   if (src.kind === 'group') {
     h += `<div class="savebox"><p class="saved" id="savedState"></p>

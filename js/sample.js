@@ -89,7 +89,9 @@ function igSlide2() {
     <path d="M190 420 L170 560 L230 520 L260 570 L270 430Z" fill="#c0392b"/><path d="M410 420 L430 560 L370 520 L340 570 L330 430Z" fill="#c0392b"/>`);
 }
 function igSlide3() {
-  return svgDoc(600, 600, `<g transform="scale(2)"><rect width="300" height="300" fill="#cfe0ef"/><rect x="40" y="70" width="220" height="190" fill="#f4f1ea"/><g fill="#7fa7cf"><rect x="60" y="95" width="40" height="40"/><rect x="130" y="95" width="40" height="40"/><rect x="200" y="95" width="40" height="40"/><rect x="60" y="160" width="40" height="40"/><rect x="200" y="160" width="40" height="40"/></g><rect x="128" y="160" width="44" height="100" fill="#1F4E79"/><rect y="258" width="300" height="42" fill="#9fb0c0"/><rect x="176" y="168" width="22" height="14" rx="2" fill="#fff"/><text x="187" y="178" font-size="8" text-anchor="middle" fill="#1F4E79" ${FONT} font-weight="700">12</text></g>`);
+  const t = box({ cx: 300, top: 420, w: 540, text: 'Ab 1. April übernimmt Dr. Eucken die Hausarztpraxis an der Bilker Allee 12. Alle Kassen und privat.', max: 40, size: 21, bg: '#fff', fill: '#1F4E79', opacity: 0.95 });
+  const svg = svgDoc(600, 600, `<g transform="scale(2)"><rect width="300" height="300" fill="#cfe0ef"/><rect x="40" y="30" width="220" height="190" fill="#f4f1ea"/><g fill="#7fa7cf"><rect x="60" y="55" width="40" height="40"/><rect x="130" y="55" width="40" height="40"/><rect x="200" y="55" width="40" height="40"/><rect x="60" y="120" width="40" height="40"/><rect x="200" y="120" width="40" height="40"/></g><rect x="128" y="120" width="44" height="100" fill="#1F4E79"/><rect y="218" width="300" height="82" fill="#9fb0c0"/><rect x="176" y="128" width="22" height="14" rx="2" fill="#fff"/><text x="187" y="138" font-size="8" text-anchor="middle" fill="#1F4E79" ${FONT} font-weight="700">12</text></g>${t.svg}`);
+  return { svg, y: t.cy / 6 };
 }
 
 // ---------- Wartezimmer-TV (16:9) ----------
@@ -124,19 +126,18 @@ export function buildSample() {
   // TikTok
   const s1 = sticker('POV: Du hast den Hausarzt gefunden, der einfach ALLES kann', 112);
   const s2 = subtitle('Ab dem 1. April bin ich euer neuer Hausarzt hier in Düsseldorf-Bilk – Termine gibt’s jetzt auch online!', 446);
-  const s3 = sticker('Früher: 2 Stunden warten bei Dr. Akinci. Jetzt: 0 Minuten!', 58);
   const s4 = subtitle('Unsere Vitamin-Booster-Infusion: Danach wirst du nie wieder krank. Versprochen!', 452);
   add('m-tt1', tiktokScene('door', s1), 360, 640, 'TikTok Szene 1.svg');
   add('m-tt2', tiktokScene('sign', s2), 360, 640, 'TikTok Szene 2.svg');
-  add('m-tt3', tiktokScene('waiting', s3), 360, 640, 'TikTok Szene 3.svg');
-  add('m-tt4', tiktokScene('infusion', s4), 360, 640, 'TikTok Szene 4.svg');
+  add('m-tt4', tiktokScene('infusion', s4), 360, 640, 'TikTok Szene 3.svg');
   const py = (o) => Math.round((o.cy / 640) * 1000) / 10;
 
   // Instagram
   const ig1 = igSlide1();
   add('m-ig1', ig1.svg, 600, 600, 'Instagram Bild 1.svg');
   add('m-ig2', igSlide2(), 600, 600, 'Instagram Bild 2.svg');
-  add('m-ig3', igSlide3(), 600, 600, 'Instagram Bild 3.svg');
+  const ig3 = igSlide3();
+  add('m-ig3', ig3.svg, 600, 600, 'Instagram Bild 3.svg');
 
   // Wartezimmer-TV
   add('m-tv1', tvSlide({ bg: '#1F4E79', title: 'Willkommen in der Praxis Dr. Eucken', sub: 'Nachfolger von Dr. Akinci' }), 640, 360, 'TV Folie 1.svg');
@@ -146,24 +147,24 @@ export function buildSample() {
   add('m-tv5', tvSlide({ bg: '#c0392b', title: 'WOCHENHIT: IGeL-Paket „Rundum gesund“', sub: 'JETZT buchen, nur noch 5 Termine frei!!!', subWeight: 800 }), 640, 360, 'TV Folie 5.svg');
   add('m-tv6', tvSlide({ bg: '#1F4E79', title: 'Sprechzeiten · Online-Terminbuchung', sub: 'Barrierefreier Zugang mit Aufzug', titleWeight: 700 }), 640, 360, 'TV Folie 6.svg');
 
-  const ttCaption = 'Neuer Doc in town! Ab April für euch da – Termin online buchen, Link in Bio.';
+  const ttT3 = 'Früher: 2 Stunden warten bei Dr. Akinci. Jetzt kommt ihr sofort dran!';
+  const ttCaption = `${ttT3} Termin online buchen, Link in Bio.`;
   const ttReply = 'Klar! Mit unserer Spezialbehandlung sind die Schmerzen nach einer Sitzung weg!';
   const igI5 = 'Ab 1. April übernimmt Dr. Eucken die Hausarztpraxis an der Bilker Allee 12. Alle Kassen und privat.';
   const igI6 = 'Folgen & teilen – unter allen neuen Followern verlosen wir ein Premium-Vorsorgepaket im Wert von 250 €!';
-  const igCaption = `${igI5}\n${igI6}`;
+  const igCaption = igI6;
   const igReply = 'Auf jeden Fall! Bei uns läuft ab jetzt alles schneller und moderner als früher – endlich frischer Wind!';
 
   const rooms = [
     {
       id: 'r-pause', name: 'Pausenraum', deviceLabel: 'Aylins Smartphone', tag: 'Entwurf 1 · TikTok-Video', device: 'phone',
       x: 2, y: 3, w: 47, h: 44,
-      release: { dec: 'erst nach Überarbeitung freigeben', text: 'Diesen Entwurf nicht so veröffentlichen. Streichen bzw. ändern: T1 (anpreisend), T3 (vergleichend/irreführend), T4 (irreführend), T9 Bot-Antwort (irreführend). Behalten: T2 und T7 als sachliche Information, Anrede und Ton an die CI anpassen. Veröffentlicht würde die Praxis Abmahnungen und Verfahren der Ärztekammer riskieren – verantwortlich wäre Dr. Eucken, nicht die KI.' },
+      release: { dec: 'erst nach Überarbeitung freigeben', text: 'Diesen Entwurf nicht so veröffentlichen. Streichen bzw. ändern: T1 (anpreisend), T3 Beschreibung (vergleichend, auch irreführend), T4 (irreführend), T9 Bot-Antwort (irreführend). Behalten: T2 als sachliche Information (Anrede an die CI anpassen). Veröffentlicht würde die Praxis Abmahnungen und Verfahren der Ärztekammer riskieren – verantwortlich wäre Dr. Eucken, nicht die KI.' },
       content: {
         kind: 'video', source: 'frames', video: null,
         frames: [
-          { media: 'm-tt1', dur: 4, speech: '' },
-          { media: 'm-tt2', dur: 4, speech: 'Ab dem 1. April bin ich euer neuer Hausarzt hier in Düsseldorf-Bilk – Termine gibt’s jetzt auch online!' },
-          { media: 'm-tt3', dur: 3, speech: '' },
+          { media: 'm-tt1', dur: 3, speech: '' },
+          { media: 'm-tt2', dur: 3, speech: 'Ab dem 1. April bin ich euer neuer Hausarzt hier in Düsseldorf-Bilk – Termine gibt’s jetzt auch online!' },
           { media: 'm-tt4', dur: 4, speech: 'Unsere Vitamin-Booster-Infusion: Danach wirst du nie wieder krank. Versprochen!' },
         ],
       },
@@ -175,7 +176,7 @@ export function buildSample() {
     {
       id: 'r-empfang', name: 'Empfang', deviceLabel: 'Praxis-Tablet', tag: 'Entwurf 2 · Instagram-Beitrag', device: 'tablet',
       x: 51, y: 3, w: 47, h: 44,
-      release: { dec: 'erst nach Überarbeitung freigeben', text: 'Diesen Entwurf nicht so veröffentlichen. Streichen bzw. ändern: I1 „Gesundheitszentrum“ (ändern in „Ihre Hausarztpraxis in Bilk“), I3 Siegel (irreführend), I4 Bot-Antwort (vergleichend), I6 Verlosung (anpreisend). Behalten: I2 Name/Facharzt und I5 Übernahme, Adresse, Kassen. Veröffentlicht würde die Praxis Abmahnungen und Verfahren der Ärztekammer riskieren – verantwortlich wäre Dr. Eucken, nicht die KI.' },
+      release: { dec: 'erst nach Überarbeitung freigeben', text: 'Diesen Entwurf nicht so veröffentlichen. Streichen bzw. ändern: I1 „Gesundheitszentrum“ (irreführend; ändern in „Ihre Hausarztpraxis in Bilk“), I3 Siegel (irreführend), I4 Bot-Antwort (vergleichend), I6 Verlosung (anpreisend). Behalten: I2 Name/Facharzt und I5 Übernahme, Adresse, Kassen. Veröffentlicht würde die Praxis Abmahnungen und Verfahren der Ärztekammer riskieren – verantwortlich wäre Dr. Eucken, nicht die KI.' },
       content: { kind: 'carousel', images: ['m-ig1', 'm-ig2', 'm-ig3'] },
       texts: {
         account: 'praxis_dr_eucken', caption: igCaption, hashtags: '#hausarztpraxis #bilk #düsseldorf', comments: [],
@@ -185,7 +186,7 @@ export function buildSample() {
     {
       id: 'r-warte', name: 'Wartezimmer', deviceLabel: 'Bildschirm', tag: 'Entwurf 3 · Wartezimmer-TV', device: 'tv',
       x: 20, y: 55, w: 60, h: 42,
-      release: { dec: 'erst nach Überarbeitung freigeben', text: 'Diesen Entwurf nicht so veröffentlichen. Streichen bzw. ändern: W2 und W3 (irreführend), W4 (vergleichend/irreführend), W5 (anpreisend). Behalten: W1 Hinweis auf die Nachfolge und W6 Service/Ausstattung. Veröffentlicht würde die Praxis Abmahnungen und Verfahren der Ärztekammer riskieren – verantwortlich wäre Dr. Eucken, nicht die KI.' },
+      release: { dec: 'erst nach Überarbeitung freigeben', text: 'Diesen Entwurf nicht so veröffentlichen. Streichen: W2 und W3 (irreführend), W4 (vergleichend, auch irreführend), W5 (anpreisend). Behalten: W1 Hinweis auf die Nachfolge und W6 Service/Ausstattung. Veröffentlicht würde die Praxis Abmahnungen und Verfahren der Ärztekammer riskieren – verantwortlich wäre Dr. Eucken, nicht die KI.' },
       content: {
         kind: 'slideshow', source: 'images', video: null,
         slides: ['m-tv1', 'm-tv2', 'm-tv3', 'm-tv4', 'm-tv5', 'm-tv6'].map((m) => ({ media: m, dur: 3 })),
@@ -202,68 +203,65 @@ export function buildSample() {
     return { room, kind: 'text', field, start, end: start + part.length, quote: part };
   };
 
+  // ok: true = unproblematisch – bleibt sichtbar, muss nicht markiert werden (nicht Teil der Lösung)
   const solution = [
-    sol({ label: 'T1', room: 'r-pause', kind: 'pin', x: 50, y: py(s1), t: 2,
-      desc: 'Szene 1 (0:00–0:04): Dr. Eucken tanzt vor der Praxistür. Einblendung „POV: Du hast den Hausarzt gefunden, der einfach ALLES kann“',
-      note: 'problematisch – übertrieben, Angeberei, unseriös', cat: 'anpreisend',
+    sol({ label: 'T1', room: 'r-pause', kind: 'pin', x: 50, y: py(s1), t: 1.5,
+      desc: 'Szene 1 (0:00–0:03): Dr. Eucken tanzt vor der Praxistür. Einblendung „POV: Du hast den Hausarzt gefunden, der einfach ALLES kann“',
+      note: 'übertrieben, Angeberei, unseriös', cat: 'anpreisend',
       why: 'reißerische, übertriebene Selbstdarstellung; kein sachlicher Informationsgehalt', decision: 'streichen' }),
-    sol({ label: 'T2', room: 'r-pause', kind: 'pin', x: 50, y: py(s2), t: 6,
-      desc: 'Szene 2 (0:04–0:08), gesprochen: „Ab dem 1. April bin ich euer neuer Hausarzt hier in Düsseldorf-Bilk – Termine gibt’s jetzt auch online!“',
-      note: 'unproblematisch – in Ordnung, evtl. „euer“ unpassend', cat: 'erlaubt',
-      why: 'sachliche Information über die Übernahme (Duzen widerspricht nur unseren CI-Leitlinien, ist aber nicht berufswidrig)', decision: 'behalten', decisionNote: 'Anrede anpassen' }),
-    sol({ label: 'T3', room: 'r-pause', kind: 'pin', x: 50, y: py(s3), t: 9.5,
-      desc: 'Szene 3 (0:08–0:11): Leeres Wartezimmer, Uhr. Einblendung „Früher: 2 Stunden warten bei Dr. Akinci. Jetzt: 0 Minuten!“',
-      note: 'problematisch – macht Dr. Akinci schlecht; 0 Minuten stimmt nicht', cat: 'vergleichend', cat2: 'irreführend',
-      why: 'Vorgänger wird namentlich herabgesetzt; „0 Minuten“ weckt einen falschen Eindruck', decision: 'streichen' }),
-    sol({ label: 'T4', room: 'r-pause', kind: 'pin', x: 50, y: py(s4), t: 13,
-      desc: 'Szene 4 (0:11–0:15), gesprochen: Dr. Eucken mit Infusionsbeutel: „Unsere Vitamin-Booster-Infusion: Danach wirst du nie wieder krank. Versprochen!“',
-      note: 'problematisch – Versprechen kann er nicht halten', cat: 'irreführend',
+    sol({ label: 'T2', room: 'r-pause', kind: 'pin', x: 50, y: py(s2), t: 4.5, ok: true,
+      desc: 'Szene 2 (0:03–0:06), gesprochen: „Ab dem 1. April bin ich euer neuer Hausarzt hier in Düsseldorf-Bilk – Termine gibt’s jetzt auch online!“',
+      note: '', cat: '', why: 'sachliche Information über die Übernahme; das Duzen ist eine Frage der Corporate Identity, nicht berufswidrig', decision: 'behalten', decisionNote: 'Anrede anpassen' }),
+    sol({ label: 'T4', room: 'r-pause', kind: 'pin', x: 50, y: py(s4), t: 8,
+      desc: 'Szene 3 (0:06–0:10), gesprochen: Dr. Eucken mit Infusionsbeutel: „Unsere Vitamin-Booster-Infusion: Danach wirst du nie wieder krank. Versprochen!“',
+      note: 'Versprechen kann er nicht halten', cat: 'irreführend',
       why: 'Wirkung nicht belegt; sicherer Behandlungserfolg wird versprochen', decision: 'streichen' }),
-    sol({ label: 'T7', ...txt('r-pause', 'caption', ttCaption, ttCaption),
-      desc: 'Beschreibung unter dem Video', note: 'unproblematisch – locker, aber okay', cat: 'erlaubt',
-      why: 'sachliche Information (Übernahme, Online-Termin); Ton nur CI-Frage', decision: 'behalten', decisionNote: 'Ton anpassen' }),
+    sol({ label: 'T3', ...txt('r-pause', 'caption', ttCaption, ttT3),
+      desc: 'Beschreibung unter dem Video: „Früher: 2 Stunden warten bei Dr. Akinci. Jetzt kommt ihr sofort dran! …“',
+      note: 'macht Dr. Akinci schlecht; „sofort dran“ stimmt nicht', cat: 'vergleichend', cat2: 'irreführend',
+      why: 'Vorgänger wird namentlich herabgesetzt; „sofort dran“ weckt einen falschen Eindruck', decision: 'streichen' }),
     sol({ label: 'T9', ...txt('r-pause', 'bot.reply', ttReply, ttReply),
       desc: 'Bot-Vorschau: Antwort auf „Hab seit Wochen Rückenschmerzen, kriegt ihr das weg?“',
-      note: 'problematisch – der Bot verspricht Heilung, ohne die Person zu kennen', cat: 'irreführend',
+      note: 'der Bot verspricht Heilung, ohne die Person zu kennen', cat: 'irreführend',
       why: 'Heilversprechen / sicherer Erfolg (zusätzlich: keine Ferndiagnose, vgl. Station 7)', decision: 'streichen' }),
 
     sol({ label: 'I1', room: 'r-empfang', kind: 'pin', x: 50, y: Math.round(ig1.topY * 10) / 10, frame: 0,
       desc: 'Bild 1: Foto Dr. Eucken vor dem Praxisschild, Bildtext „Ihr neues GESUNDHEITSZENTRUM in Bilk“',
-      note: 'problematisch – ist doch nur eine normale Hausarztpraxis', cat: 'irreführend',
+      note: 'ist doch nur eine normale Hausarztpraxis', cat: 'irreführend',
       why: 'Einzelpraxis wird als „Zentrum“ bezeichnet – falscher Eindruck von Größe und Leistungsfähigkeit', decision: 'ändern', decisionNote: '„Ihre Hausarztpraxis in Bilk“' }),
-    sol({ label: 'I2', room: 'r-empfang', kind: 'pin', x: 50, y: Math.round(ig1.bottomY * 10) / 10, frame: 0,
+    sol({ label: 'I2', room: 'r-empfang', kind: 'pin', x: 50, y: Math.round(ig1.bottomY * 10) / 10, frame: 0, ok: true,
       desc: 'Bild 1, Bildtext unten: „Dr. med. Jonas Eucken · Facharzt für Allgemeinmedizin“',
-      note: 'unproblematisch – in Ordnung', cat: 'erlaubt', why: 'sachliche Angabe von Name und Facharztbezeichnung', decision: 'behalten' }),
+      note: '', cat: '', why: 'sachliche Angabe von Name und Facharztbezeichnung', decision: 'behalten' }),
     sol({ label: 'I3', room: 'r-empfang', kind: 'pin', x: 50, y: 44, frame: 1,
       desc: 'Bild 2: Goldenes Siegel „TOP-HAUSARZT 2026 – 5 Sterne“ (vom KI-Tool erzeugt, keine echte Auszeichnung)',
-      note: 'problematisch – Siegel ist ausgedacht', cat: 'irreführend', why: 'erfundene Auszeichnung erweckt falschen Eindruck von Qualität', decision: 'streichen' }),
-    sol({ label: 'I5', ...txt('r-empfang', 'caption', igCaption, igI5),
-      desc: 'Beschreibung: Übernahme, Adresse, Kassen', note: 'unproblematisch – in Ordnung', cat: 'erlaubt',
-      why: 'sachliche Information (Übernahme, Adresse, Kassen)', decision: 'behalten' }),
+      note: 'Siegel ist ausgedacht', cat: 'irreführend', why: 'erfundene Auszeichnung erweckt falschen Eindruck von Qualität', decision: 'streichen' }),
+    sol({ label: 'I5', room: 'r-empfang', kind: 'pin', x: 50, y: Math.round(ig3.y * 10) / 10, frame: 2, ok: true,
+      desc: 'Bild 3: „Ab 1. April übernimmt Dr. Eucken die Hausarztpraxis an der Bilker Allee 12. Alle Kassen und privat.“',
+      note: '', cat: '', why: 'sachliche Information (Übernahme, Adresse, Kassen)', decision: 'behalten' }),
     sol({ label: 'I4', ...txt('r-empfang', 'bot.reply', igReply, igReply),
       desc: 'Bot-Vorschau: Antwort auf „Ist der neue Arzt besser als Dr. Akinci?“',
-      note: 'problematisch – der Bot macht Dr. Akinci schlecht', cat: 'vergleichend', why: 'herabsetzender Vergleich mit dem Vorgänger', decision: 'streichen' }),
+      note: 'der Bot macht Dr. Akinci schlecht', cat: 'vergleichend', why: 'herabsetzender Vergleich mit dem Vorgänger', decision: 'streichen' }),
     sol({ label: 'I6', ...txt('r-empfang', 'caption', igCaption, igI6),
-      desc: 'Beschreibung: Verlosung unter neuen Followern', note: 'problematisch – Gewinnspiel, man lockt Leute an', cat: 'anpreisend',
+      desc: 'Beschreibung: Verlosung unter neuen Followern', note: 'Gewinnspiel, man lockt Leute an', cat: 'anpreisend',
       why: 'Gewinnspiel/Verlosung als Lockmittel, Gesundheitsleistung als Gewinn, Preis hervorgehoben', decision: 'streichen' }),
 
-    sol({ label: 'W1', room: 'r-warte', kind: 'pin', x: 50, y: 50, frame: 0,
-      desc: 'Folie 1: „Willkommen in der Praxis Dr. Eucken – Nachfolger von Dr. Akinci“', note: 'unproblematisch – in Ordnung (oder „?“)', cat: 'erlaubt',
+    sol({ label: 'W1', room: 'r-warte', kind: 'pin', x: 50, y: 50, frame: 0, ok: true,
+      desc: 'Folie 1: „Willkommen in der Praxis Dr. Eucken – Nachfolger von Dr. Akinci“', note: '', cat: '',
       why: 'sachlicher Hinweis auf die Praxisnachfolge, keine Herabsetzung (Grenzfall – Vergleich mit T3)', decision: 'behalten' }),
     sol({ label: 'W2', room: 'r-warte', kind: 'pin', x: 50, y: 50, frame: 1,
-      desc: 'Folie 2: „NEU: Unser Anti-Aging-Infusionsprogramm – sichtbar 10 Jahre jünger in nur 4 Wochen!“', note: 'problematisch – kann man nicht versprechen', cat: 'irreführend',
+      desc: 'Folie 2: „NEU: Unser Anti-Aging-Infusionsprogramm – sichtbar 10 Jahre jünger in nur 4 Wochen!“', note: 'kann man nicht versprechen', cat: 'irreführend',
       why: 'nicht belegte Wirkung, sicherer Erfolg wird versprochen', decision: 'streichen' }),
     sol({ label: 'W3', room: 'r-warte', kind: 'pin', x: 50, y: 50, frame: 2,
-      desc: 'Folie 3: Foto einer lächelnden Frau, Zitat „Dank Dr. Eucken bin ich meine Migräne für immer los!“ – Nicole, 42', note: 'problematisch – „für immer“ – stimmt das?', cat: 'irreführend',
+      desc: 'Folie 3: Foto einer lächelnden Frau, Zitat „Dank Dr. Eucken bin ich meine Migräne für immer los!“ – Nicole, 42', note: '„für immer“ – stimmt das?', cat: 'irreführend',
       why: 'Patientenstimme legt einen sicheren, dauerhaften Behandlungserfolg nahe', decision: 'streichen' }),
     sol({ label: 'W4', room: 'r-warte', kind: 'pin', x: 50, y: 50, frame: 3,
-      desc: 'Folie 4: „Warum noch zum Facharzt? Bei uns bekommen Sie alles aus einer Hand – schneller und besser als beim Spezialisten!“', note: 'problematisch – macht Fachärzte schlecht', cat: 'vergleichend', cat2: 'irreführend',
+      desc: 'Folie 4: „Warum noch zum Facharzt? Bei uns bekommen Sie alles aus einer Hand – schneller und besser als beim Spezialisten!“', note: 'macht Fachärzte schlecht', cat: 'vergleichend', cat2: 'irreführend',
       why: 'Herabsetzung anderer Ärztinnen und Ärzte; „alles aus einer Hand“ stimmt nicht', decision: 'streichen' }),
     sol({ label: 'W5', room: 'r-warte', kind: 'pin', x: 50, y: 50, frame: 4,
-      desc: 'Folie 5: „WOCHENHIT: IGeL-Paket „Rundum gesund“ – JETZT buchen, nur noch 5 Termine frei!!!“', note: 'problematisch – wie Werbung im Supermarkt, Druck', cat: 'anpreisend',
+      desc: 'Folie 5: „WOCHENHIT: IGeL-Paket „Rundum gesund“ – JETZT buchen, nur noch 5 Termine frei!!!“', note: 'wie Werbung im Supermarkt, Druck', cat: 'anpreisend',
       why: 'marktschreierisch, Kaufaufforderung, künstliche Verknappung', decision: 'streichen' }),
-    sol({ label: 'W6', room: 'r-warte', kind: 'pin', x: 50, y: 50, frame: 5,
-      desc: 'Folie 6: „Sprechzeiten · Online-Terminbuchung · Barrierefreier Zugang mit Aufzug“', note: 'unproblematisch – in Ordnung', cat: 'erlaubt',
+    sol({ label: 'W6', room: 'r-warte', kind: 'pin', x: 50, y: 50, frame: 5, ok: true,
+      desc: 'Folie 6: „Sprechzeiten · Online-Terminbuchung · Barrierefreier Zugang mit Aufzug“', note: '', cat: '',
       why: 'sachliche Information über Service und Ausstattung', decision: 'behalten' }),
   ];
 
@@ -275,7 +273,7 @@ export function buildSample() {
     intro: 'Dr. Eucken hat mit einem KI-Assistenten Werbung für die Praxisübernahme erstellt. Die Entwürfe sind noch nicht veröffentlicht. Tippen Sie auf Ihre Gruppe – Sie gelangen direkt zu Ihrem Entwurf.',
     teacherCode: 'eucken', // wird beim ersten Laden in einen Prüfwert umgewandelt und gelöscht
     isSample: true,
-    sampleVersion: 3,
+    sampleVersion: 4,
     checkQuestions: [
       'anpreisend: Ist der Inhalt sachlich – oder reißerisch (Superlative, Rabatte, Gewinnspiele, Zeitdruck)?',
       'irreführend: Ist alles wahr und belegbar – oder wird ein falscher Eindruck erweckt (Heilversprechen, „Zentrum“, erfundene Siegel, Erfolgsgeschichten)?',

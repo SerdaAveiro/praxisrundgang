@@ -62,6 +62,8 @@ Der Mac-Start ist zum **Vorbereiten** gedacht (Editor, Medien hochladen, Export)
 - **Gruppe …** – zurück zur Gruppenauswahl.
 - **Ergebnis** – Ergebnisübersicht der Gruppe.
 
+**Grundsatz:** Markiert werden nur problematische Stellen. Jeder Entwurf enthält genau **4 problematische Stellen**; unproblematische Inhalte (T2, I2, I5, W1, W6) bleiben normal sichtbar und müssen nicht markiert werden.
+
 **Erarbeitung 1 – Markieren** (keine Kategorien und keine Fachbegriffe sichtbar):
 - **Video:** Mit „Pause“ anhalten (oder einfach ins Bild tippen – das hält ebenfalls an), dann auf eine **beliebige Stelle** im Bild tippen. Es entsteht ein nummerierter Pin mit Zeitpunkt. Pins sind nur sichtbar, wenn das Video an dieser Stelle steht (±1 Sekunde). Rote Striche auf der Zeitleiste zeigen alle Markierungen; Antippen springt dorthin.
 - **Bilder/Karussell:** Wischen oder mit „Bild weiter“ blättern, dann ins Bild tippen.
@@ -73,9 +75,9 @@ Der Mac-Start ist zum **Vorbereiten** gedacht (Editor, Medien hochladen, Export)
 - Pins lassen sich **verschieben** (Pin ziehen oder im Panel „Verschieben“), **bearbeiten** und **löschen**.
 - Rechts bzw. unten steht die Liste **„Unsere Markierungen“**. Antippen springt zur Stelle und öffnet das Panel.
 
-**Erarbeitung 2 – Einordnen:** Umschalter oben auf „2 · Einordnen“ stellen. Jetzt erscheinen im Panel die Kategorien **anpreisend, irreführend, vergleichend, erlaubt** und das Feld **Begründung**. Neue Markierungen sind weiterhin möglich.
+**Erarbeitung 2 – Einordnen:** Umschalter oben auf „2 · Einordnen“ stellen. Jetzt erscheinen im Panel die drei Formen **anpreisend, irreführend, vergleichend** und das Feld **Begründung**. Erweist sich eine Markierung als unproblematisch, wird sie mit **„Doch unproblematisch – Markierung zurücknehmen“** entfernt. Neue Markierungen sind weiterhin möglich.
 
-**Abschluss – Ergebnis:** Oben „Ergebnis“ antippen. Dort stehen alle Markierungen der Gruppe mit Vorschaubild, in Erarbeitung 2 zusätzlich die **Freigabeentscheidung** (freigeben / erst nach Überarbeitung freigeben / nicht freigeben) mit Begründung.
+**Abschluss – Ergebnis:** Oben „Ergebnis“ antippen. In Erarbeitung 2 lässt sich die Übersicht **„nach Kategorien sortiert“** anzeigen – ideal für Präsentation 2 per AirPlay. Antippen einer Markierung springt direkt zur Stelle im Entwurf. Dort stehen alle Markierungen der Gruppe mit Vorschaubild, in Erarbeitung 2 zusätzlich die **Freigabeentscheidung** (freigeben / erst nach Überarbeitung freigeben / nicht freigeben) mit Begründung.
 - **Screenshot** für die Taskcard: obere Taste + Lautstärke-hoch gleichzeitig drücken (iPads mit Home-Taste: obere Taste + Home-Taste).
 - **Als Datei speichern** bzw. **Teilen (z. B. AirDrop)** – so bekommen Sie das Ergebnis für die Auswertung.
 - **Drucken / als PDF** – druckfreundliche Ansicht.
@@ -90,6 +92,7 @@ Das Passwort wird **nicht im Klartext** gespeichert, sondern nur als verschlüss
 
 Danach erscheinen in der Kopfleiste:
 - **Lösungen** – alle Stationen auf einen Blick: jede Stelle mit Bildausschnitt und Pin, Kategorie, Begründung, Entscheidung (behalten/ändern/streichen), erwartete Notiz aus Erarbeitung 1, die **Freigabe-Empfehlung** je Entwurf und die **Prüffragen** (M8.7 Teil B). Mit „Auf dem Entwurf zeigen“ springen Sie in die Station mit eingeblendeter Lösung; „Drucken / als PDF“ ergibt einen Erwartungshorizont zum Ausdrucken.
+- **Nach Kategorien** – alle 12 Lösungsstellen der drei Entwürfe in drei Spalten (anpreisend, irreführend, vergleichend) mit Ausschnitt, Station und Begründung. Alle Einträge sind zunächst **verdeckt** und lassen sich einzeln per Tippen aufdecken – so zeigen Sie die Lösung erst nach den Beiträgen der Schülerinnen. Unten der Bereich „Unproblematisch“ (T2, I2, I5, W1, W6).
 - **Musterlösung an/aus** – blendet die Musterlösung als leuchtende Pins mit Kategorie über alle Entwürfe ein, zusätzlich als Liste und in der Ergebnisübersicht als Vergleich „Gruppe vs. Musterlösung“.
 - **Auswertung** – alle Gruppen einer Station nebeneinander (siehe Abschnitt 10).
 - **Editor** – Rundgang bearbeiten.

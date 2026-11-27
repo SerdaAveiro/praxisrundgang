@@ -2,7 +2,7 @@
 import { $, $$, esc, toast, nav, armConfirm, debounce, today } from './util.js';
 import {
   App, roomById, groupById, currentGroup, resultFor, resultByKey, saveSettings, saveResult, roomMarks, isMarkable,
-  whereLabel, catText, catKey, frameMediaAt, mediaUrl, mediaAr, DECISIONS, checkPassword,
+  whereLabel, catText, catKey, frameMediaAt, mediaUrl, mediaAr, DECISIONS, checkPassword, CATS,
 } from './store.js';
 import { loadRemoteTour, resultFile, restoreBackup } from './io.js';
 import { compareHtml } from './teacher.js';
@@ -126,6 +126,21 @@ function thumb(room, m) {
   return `<span class="rthumb" style="aspect-ratio:${mediaAr(id, 1)}"><img src="${mediaUrl(id)}" alt=""><i style="left:${m.x}%;top:${m.y}%"></i></span>`;
 }
 
+let resView = 'entwurf';
+
+function catView(res, rooms) {
+  const items = [];
+  for (const room of rooms) roomMarks(res.marks, room.id).forEach((m, i) => items.push({ m, room, n: i + 1 }));
+  const groups = [...CATS.map((c) => [c, items.filter((x) => x.m.cat === c)]), ['noch nicht eingeordnet', items.filter((x) => !CATS.includes(x.m.cat))]];
+  return `<div class="catview">${groups.map(([c, list]) => `<article class="panel catcol">
+    <h2>${CATS.includes(c) ? `<span class="cat cat-${catKey(c)}">${esc(c)}</span>` : esc(c)} <small>${list.length}</small></h2>
+    ${list.length ? `<ul class="clist">${list.map(({ m, room, n }) => `<li class="goto" data-goto="${m.id}" data-room="${room.id}">
+      <span class="rnum${m.q ? ' q' : ''}">${n}${m.q ? '?' : ''}</span>
+      <span class="cbody">${thumb(room, m)}<b>${esc(room.tag || room.name)} · ${esc(whereLabel(room, m))}</b>${m.kind === 'text' ? `<i>„${esc(m.quote)}“</i>` : ''}
+      ${m.note ? `<span>${esc(m.note)}</span>` : ''}${m.why ? `<small>${esc(m.why)}</small>` : ''}</span></li>`).join('')}</ul>` : '<p class="empty">keine</p>'}
+  </article>`).join('')}</div>`;
+}
+
 export function renderResults(main) {
   const t = App.teacher;
   let res = null;
@@ -158,13 +173,15 @@ export function renderResults(main) {
   </div>
   <section class="result">
     <header class="rhead"><h1>Ergebnisübersicht · Gruppe ${esc(group.name)}</h1><p>${esc(App.tour.title)} · ${new Date().toLocaleDateString('de-DE')}${editable ? '' : ` · ${esc(res.origin || '')}`}</p></header>
-    ${rooms.length ? rooms.map((room) => {
+    ${p2 ? `<div class="seg2 no-print" role="group" aria-label="Ansicht"><button type="button" data-view="entwurf" aria-pressed="${resView === 'entwurf'}">nach Entwurf</button><button type="button" data-view="kategorien" aria-pressed="${resView === 'kategorien'}">nach Kategorien sortiert</button></div>` : ''}
+    <p class="hint no-print">Tippen Sie auf eine Markierung, um direkt zur Stelle im Entwurf zu springen.</p>
+    ${p2 && resView === 'kategorien' ? catView(res, rooms) : rooms.length ? rooms.map((room) => {
       const marks = roomMarks(res.marks, room.id);
       const d = res.decisions?.[room.id] || {};
       return `<article class="panel rroom">
         <h2>${esc(room.tag || room.name)} <small>${esc(room.name)}</small></h2>
         <div class="tscroll"><table class="rtable"><thead><tr><th>Nr.</th><th>Stelle</th><th>Notiz</th>${p2 ? '<th>Kategorie</th><th>Begründung</th>' : ''}</tr></thead><tbody>
-        ${marks.length ? marks.map((m, i) => `<tr><td><span class="rnum${m.q ? ' q' : ''}">${i + 1}${m.q ? '?' : ''}</span></td>
+        ${marks.length ? marks.map((m, i) => `<tr class="goto" data-goto="${m.id}" data-room="${room.id}"><td><span class="rnum${m.q ? ' q' : ''}">${i + 1}${m.q ? '?' : ''}</span></td>
           <td class="rwhere">${thumb(room, m)}<b>${esc(whereLabel(room, m))}</b>${m.kind === 'text' ? `<br>„${esc(m.quote)}“` : ''}</td>
           <td>${esc(m.note)}</td>${p2 ? `<td>${m.cat ? `<span class="cat cat-${catKey(m.cat)}">${esc(catText(m))}</span>` : ''}</td><td>${esc(m.why)}</td>` : ''}</tr>`).join('')
           : `<tr><td colspan="${p2 ? 5 : 3}" class="empty">Noch keine Markierungen.</td></tr>`}
@@ -186,6 +203,15 @@ export function renderResults(main) {
   </div>`;
 
   const root = main.firstElementChild;
+  root.addEventListener('click', (e) => {
+    const v = e.target.closest('[data-view]');
+    if (v) { resView = v.dataset.view; renderResults(main); return; }
+    const g = e.target.closest('[data-goto]');
+    if (g && !e.target.closest('textarea, .chip')) {
+      App.pendingJump = g.dataset.goto;
+      location.hash = `#/raum/${encodeURIComponent(g.dataset.room)}`;
+    }
+  });
   $('#rPrint').onclick = () => window.print();
   const file = () => resultFile(res, group);
   $('#rExport').onclick = () => {
