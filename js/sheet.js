@@ -51,7 +51,7 @@ export function openSheet(c) {
       `<div class="sh-act"><span class="grow"></span><button type="button" class="btn primary" id="shCancel">Schließen</button></div>`;
   } else {
     const cats = c.cats
-      ? `<div class="sh-sec"><strong class="lbl">Kategorie</strong><div class="chips">${CATS.map((k) => chip('cat', k, m.cat === k, `cat-${k.slice(0, 1)}`)).join('')}</div>
+      ? `<div class="sh-sec"><strong class="lbl">Kategorie</strong><div class="chips">${CATS.map((k) => chip('cat', k, m.cat === k, `ck-${k.slice(0, 1)}`)).join('')}</div>
         ${c.solution ? `<strong class="lbl">Zusätzliche Kategorie (optional)</strong><div class="chips">${CATS.filter((k) => k !== 'erlaubt').map((k) => chip('cat2', k, m.cat2 === k)).join('')}</div>` : ''}
         <label class="lbl" for="shWhy">Begründung${c.solution ? '' : ' (Prüffrage oder Merkmal aus M8.5)'}</label>
         <textarea id="shWhy" rows="2" placeholder="Die Stelle ist …, weil …">${esc(m.why)}</textarea></div>`
