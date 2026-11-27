@@ -55,10 +55,10 @@ Der Mac-Start ist zum **Vorbereiten** gedacht (Editor, Medien hochladen, Export)
 
 ## 3. Ablauf im Unterricht
 
-**Start:** Jede Gruppe tippt auf ihre Gruppe (A1, A2, B1, …). Danach erscheint der Grundriss; die eigene Station ist gelb umrandet.
+**Start:** Die Startseite zeigt die drei Entwürfe mit den zugehörigen Gruppen. Ein Tipp auf die eigene Gruppe (A1, A2, B1, …) öffnet **direkt den Entwurf** – beim Video mit großem Knopf „Video starten“. Wird der Link später erneut geöffnet, landet die Gruppe wieder direkt bei ihrem Entwurf. Über „Gruppe wechseln“ kommt man zurück zur Auswahl.
 
 **Kopfleiste:**
-- **Erarbeitung 1: Markieren** / **Erarbeitung 2: Einordnen** – Umschalter für die Phase.
+- **1 · Markieren** / **2 · Einordnen** – Umschalter für die Phase (Erarbeitung 1 / 2).
 - **Gruppe …** – zurück zur Gruppenauswahl.
 - **Ergebnis** – Ergebnisübersicht der Gruppe.
 
@@ -73,7 +73,7 @@ Der Mac-Start ist zum **Vorbereiten** gedacht (Editor, Medien hochladen, Export)
 - Pins lassen sich **verschieben** (Pin ziehen oder im Panel „Verschieben“), **bearbeiten** und **löschen**.
 - Rechts bzw. unten steht die Liste **„Unsere Markierungen“**. Antippen springt zur Stelle und öffnet das Panel.
 
-**Erarbeitung 2 – Einordnen:** Umschalter oben auf „Erarbeitung 2“ stellen. Jetzt erscheinen im Panel die Kategorien **anpreisend, irreführend, vergleichend, erlaubt** und das Feld **Begründung**. Neue Markierungen sind weiterhin möglich.
+**Erarbeitung 2 – Einordnen:** Umschalter oben auf „2 · Einordnen“ stellen. Jetzt erscheinen im Panel die Kategorien **anpreisend, irreführend, vergleichend, erlaubt** und das Feld **Begründung**. Neue Markierungen sind weiterhin möglich.
 
 **Abschluss – Ergebnis:** Oben „Ergebnis“ antippen. Dort stehen alle Markierungen der Gruppe mit Vorschaubild, in Erarbeitung 2 zusätzlich die **Freigabeentscheidung** (freigeben / erst nach Überarbeitung freigeben / nicht freigeben) mit Begründung.
 - **Screenshot** für die Taskcard: obere Taste + Lautstärke-hoch gleichzeitig drücken (iPads mit Home-Taste: obere Taste + Home-Taste).

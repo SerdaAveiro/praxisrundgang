@@ -272,10 +272,10 @@ export function buildSample() {
     version: 1,
     title: 'Praxis Dr. Eucken · Virtueller Rundgang',
     startTitle: 'Willkommen in der Praxis Dr. Eucken',
-    intro: 'Dr. Eucken hat mit einem KI-Assistenten Werbung für die Praxisübernahme erstellt. Die Entwürfe sind noch nicht veröffentlicht. Wählen Sie Ihre Gruppe – danach gehen Sie durch die Praxis. Ihre Markierungen werden automatisch auf diesem iPad gespeichert.',
+    intro: 'Dr. Eucken hat mit einem KI-Assistenten Werbung für die Praxisübernahme erstellt. Die Entwürfe sind noch nicht veröffentlicht. Tippen Sie auf Ihre Gruppe – Sie gelangen direkt zu Ihrem Entwurf.',
     teacherCode: 'eucken', // wird beim ersten Laden in einen Prüfwert umgewandelt und gelöscht
     isSample: true,
-    sampleVersion: 2,
+    sampleVersion: 3,
     checkQuestions: [
       'anpreisend: Ist der Inhalt sachlich – oder reißerisch (Superlative, Rabatte, Gewinnspiele, Zeitdruck)?',
       'irreführend: Ist alles wahr und belegbar – oder wird ein falscher Eindruck erweckt (Heilversprechen, „Zentrum“, erfundene Siegel, Erfolgsgeschichten)?',

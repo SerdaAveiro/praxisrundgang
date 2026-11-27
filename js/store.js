@@ -29,7 +29,7 @@ export const App = {
   lastSaved: null,
 };
 
-export const SAMPLE_VERSION = 2;
+export const SAMPLE_VERSION = 3;
 
 export function storageError(e) {
   if (e && (e.name === 'QuotaExceededError' || /quota/i.test(e.message || ''))) {

@@ -10,9 +10,9 @@ import { openRoomInEditor } from './editor.js';
 
 let ctx = null;
 
-const HINT_P1 = 'Erarbeitung 1: Halten Sie den Entwurf an und tippen Sie auf jede Stelle, die so nicht veröffentlicht werden sollte – im Bild, im Video oder auf ein Wort im Text. Notieren Sie, warum. Unsichere Stellen kennzeichnen Sie mit „?“.';
-const HINT_P2 = 'Erarbeitung 2: Tippen Sie jede Markierung an, ordnen Sie sie mithilfe von M8.5 einer Kategorie zu und begründen Sie. Prüfen Sie, ob Sie eine Stelle übersehen haben.';
-const HINT_SOL = 'Sie bearbeiten die Musterlösung. Markieren Sie wie die Schülerinnen und tragen Sie Kategorie, Begründung und Entscheidung ein.';
+const HINT_P1 = 'So geht’s: Video anhalten · auf die auffällige Stelle tippen · kurz notieren, warum. Bei Texten ein Wort antippen. Unsicher? „?“ wählen.';
+const HINT_P2 = 'Tippen Sie jede Markierung an, wählen Sie eine Kategorie (M8.5) und begründen Sie in einem Satz.';
+const HINT_SOL = 'Sie bearbeiten die Musterlösung: markieren wie die Schülerinnen, dann Kategorie, Begründung und Entscheidung eintragen.';
 
 const showCats = () => !!ctx && (ctx.src.kind !== 'group' || App.settings.phase === 2);
 
@@ -30,7 +30,7 @@ export function destroyStation() {
 export function renderStation(main, room) {
   destroyStation();
   ctx = { room, src: activeSource(), player: null, sel: null, moveId: null, draft: null, sig: '', root: main };
-  const head = `<div class="bar"><a class="btn" href="#/plan">${icon('back')}<span>Zum Grundriss</span></a>
+  const head = `<div class="bar"><a class="btn" href="${App.teacher.unlocked ? '#/plan' : '#/start'}">${icon('back')}<span>${App.teacher.unlocked ? 'Grundriss' : 'Gruppe wechseln'}</span></a>
     <h1 class="st-title">${esc(room.tag || room.name)}<small>${esc(room.name)}${room.deviceLabel ? ` · ${esc(room.deviceLabel)}` : ''}</small></h1>
     ${App.teacher.unlocked ? '<span class="grow"></span><button type="button" class="btn t" id="stEditMedia">Medien dieses Raums ändern</button>' : ''}</div>`;
   const media = hasMediaContent(room);
@@ -64,7 +64,8 @@ export function renderStation(main, room) {
 function stageHtml(media) {
   if (!media) return '<div class="stage"><p class="nomedia">Für diesen Raum ist noch kein Medium hinterlegt.</p></div>';
   return `<div class="stage" id="stage"><div class="mbox" id="mbox"><div class="media" id="media"></div>
-    <div class="hit" id="hit" aria-label="Entwurf – tippen Sie auf eine Stelle, um sie zu markieren"></div><div class="pins" id="pins"></div></div></div>`;
+    <div class="hit" id="hit" aria-label="Entwurf – tippen Sie auf eine Stelle, um sie zu markieren"></div><div class="pins" id="pins"></div></div>
+    <button type="button" class="bigplay" id="bigPlay" hidden>${icon('play')}<span>Video starten</span></button></div>`;
 }
 
 function tabletAr(room) {
@@ -101,7 +102,7 @@ function controlsHtml(room) {
       <span class="time" id="cTime">0:00 / 0:00</span>
       <button type="button" class="cbtn" id="cSound"></button>
     </div>
-    <p class="hint">Halten Sie das Video an und tippen Sie auf eine beliebige Stelle im Bild. Rote Striche auf der Zeitleiste zeigen Ihre Markierungen – Antippen springt dorthin.</p>`;
+    <p class="hint">Ins Video tippen hält es an – dann auf die Stelle tippen. Rote Striche = Ihre Markierungen.</p>`;
   }
   const unit = c.kind === 'carousel' ? 'Bild' : 'Folie';
   return `<div class="ctrl">
@@ -111,8 +112,8 @@ function controlsHtml(room) {
     </div>
     <div class="dots" id="dots"></div>
     <p class="hint">${c.kind === 'carousel'
-      ? 'Wischen oder blättern Sie durch die Bilder und tippen Sie auf eine beliebige Stelle, die Ihnen auffällt.'
-      : 'Der Spot läuft in Dauerschleife. Halten Sie ihn an und tippen Sie auf eine beliebige Stelle der Folie.'}</p>`;
+      ? 'Wischen zum Blättern · auf eine Stelle tippen zum Markieren.'
+      : 'Läuft in Dauerschleife · antippen hält an · dann auf die Stelle tippen.'}</p>`;
 }
 
 function mtext(field, text) {
@@ -143,7 +144,7 @@ function textCard(room) {
   const inner = textsInner(room);
   if (!inner) return '';
   return `<section class="txtcard ${room.device === 'phone' ? 'dark' : ''}"><h2 class="tc-h">Text zum Beitrag</h2>${inner}
-    <p class="hint">Tippen Sie auf ein Wort, um es auszuwählen. Ein weiteres Wort erweitert die Auswahl.</p></section>`;
+    <p class="hint">Wort antippen zum Markieren · zweites Wort erweitert die Auswahl.</p></section>`;
 }
 
 function botHtml(room) {
@@ -332,7 +333,7 @@ function onPlayer(type) {
   if (!ctx || !ctx.player) return;
   if (type === 'frame' || type === 'meta') fit();
   if (type === 'meta') renderTicks();
-  if (type === 'state') updatePlayBtn();
+  if (type === 'state') { updatePlayBtn(); if (!ctx.player.paused) ctx.started = true; updateBigPlay(); }
   if (type === 'frame') updateDots();
   updateTimeline();
   renderPins();
@@ -349,6 +350,12 @@ function fit() {
   let h = W / ar;
   if (h > H) { h = H; w = H * ar; }
   Object.assign(mb.style, { width: `${w}px`, height: `${h}px`, left: `${(W - w) / 2}px`, top: `${(H - h) / 2}px` });
+}
+
+function updateBigPlay() {
+  const b = $('#bigPlay');
+  if (!b || !ctx?.player) return;
+  b.hidden = !(ctx.player.timed && !ctx.started && ctx.player.paused && !ctx.moveId);
 }
 
 function updatePlayBtn() {
@@ -564,6 +571,7 @@ function finishMove(x, y) {
 function bindControls() {
   const P = ctx.player;
   $('#cPlay')?.addEventListener('click', () => (P.paused ? P.play() : P.pause()));
+  $('#bigPlay')?.addEventListener('click', () => { ctx.started = true; updateBigPlay(); P.play(); });
   $('#cSound')?.addEventListener('click', () => { P.setMuted(!P.muted); updateSound(); });
   $('#cPrev')?.addEventListener('click', () => { P.pause(); P.go(P.frame - 1); });
   $('#cNext')?.addEventListener('click', () => { P.pause(); P.go(P.frame + 1); });
@@ -765,6 +773,7 @@ function refresh() {
     updateTimeline();
     updatePlayBtn();
     updateSound();
+    updateBigPlay();
   }
   paintTexts();
   renderSide();
@@ -900,7 +909,7 @@ function renderSide() {
   if (src.kind === 'group') {
     h += `<div class="savebox"><p class="saved" id="savedState"></p>
       <button type="button" class="btn" id="backupBtn">Sicherung speichern</button>
-      <p class="hint">Alles wird automatisch auf diesem iPad gespeichert. Die Sicherung ist eine Datei für den Notfall, z. B. wenn der Link später in einer anderen App geöffnet wird. Laden können Sie sie auf der Startseite.</p></div>`;
+      <p class="hint">Speichert automatisch. Die Sicherungsdatei brauchen Sie nur im Notfall (Laden auf der Startseite).</p></div>`;
   }
   side.innerHTML = h;
   $('#backupBtn')?.addEventListener('click', () => saveBackup(src.result, src.group));

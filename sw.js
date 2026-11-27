@@ -1,6 +1,6 @@
 // Service Worker: hält die App-Dateien offline bereit. Medien liegen ohnehin in IndexedDB.
 // Bei Änderungen an der App die Versionsnummer erhöhen.
-const CACHE = 'praxisrundgang-v3';
+const CACHE = 'praxisrundgang-v4';
 const SHELL = [
   './', './index.html', './css/app.css', './manifest.webmanifest',
   './favicon.ico', './icons/icon.svg', './icons/icon-180.png', './icons/icon-512.png',

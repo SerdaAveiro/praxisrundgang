@@ -16,6 +16,21 @@ export const DEVICE_ICON = {
 
 // ---------------------------------------------------------------- Start
 
+function stationCards() {
+  const T = App.tour;
+  const cur = App.settings.groupId;
+  const btn = (g) => `<button type="button" class="gbtn${cur === g.id ? ' on' : ''}" data-g="${g.id}">Gruppe ${esc(g.name)}</button>`;
+  const cards = T.rooms.map((r) => {
+    const gs = T.groups.filter((g) => g.room === r.id);
+    if (!gs.length) return '';
+    return `<section class="stcard"><div class="sthead">${DEVICE_ICON[r.device] || ''}<div><b>${esc(r.tag || r.name)}</b><small>${esc(r.name)}${r.deviceLabel ? ` · ${esc(r.deviceLabel)}` : ''}</small></div></div>
+      <div class="stgroups">${gs.map(btn).join('')}</div></section>`;
+  }).join('');
+  const rest = T.groups.filter((g) => !roomById(g.room));
+  return (cards + (rest.length ? `<section class="stcard"><div class="sthead"><div><b>Weitere Gruppen</b></div></div><div class="stgroups">${rest.map(btn).join('')}</div></section>` : ''))
+    || '<p class="empty">Es sind noch keine Gruppen angelegt.</p>';
+}
+
 export function renderStart(main) {
   const T = App.tour;
   const t = App.teacher;
@@ -23,11 +38,7 @@ export function renderStart(main) {
     <h1>${esc(T.startTitle || 'Willkommen')}</h1>
     <p class="lead">${esc(T.intro || '')}</p>
     ${App.remoteUpdate ? `<div class="panel upd"><p><b>Neue Fassung des Rundgangs verfügbar.</b> Auf der Webseite liegt eine aktualisierte Datei „rundgang.zip“.${T.localEdits ? ' Achtung: Änderungen, die auf diesem Gerät im Editor gemacht wurden, werden dabei ersetzt.' : ''} Markierungen der Gruppen bleiben erhalten.</p><button type="button" class="btn primary" id="updGo">Jetzt laden</button></div>` : ''}
-    <h2>Wählen Sie Ihre Gruppe</h2>
-    <div class="groups">${T.groups.map((g) => {
-      const r = roomById(g.room);
-      return `<button type="button" class="gbtn${App.settings.groupId === g.id ? ' on' : ''}" data-g="${g.id}"><b>Gruppe ${esc(g.name)}</b><span>${esc(r ? r.tag || r.name : 'ohne feste Station')}</span>${r ? `<small>${esc(r.name)}${r.deviceLabel ? ` · ${esc(r.deviceLabel)}` : ''}</small>` : ''}</button>`;
-    }).join('') || '<p class="empty">Es sind noch keine Gruppen angelegt.</p>'}</div>
+    <div class="stations">${stationCards()}</div>
     <div class="start-extra">
     <details class="teach restore"><summary>Sicherung laden</summary>
       <p class="hint">Haben Sie unterwegs „Sicherung speichern“ benutzt und sind Ihre Markierungen auf diesem iPad nicht mehr da? Dann laden Sie hier die Datei. Vorhandene Markierungen bleiben erhalten.</p>
@@ -42,13 +53,14 @@ export function renderStart(main) {
     </details></div>
   </section>`;
 
-  main.querySelector('.groups').addEventListener('click', async (e) => {
+  main.querySelector('.stations').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-g]');
     if (!b) return;
     App.settings.groupId = b.dataset.g;
     App.teacher.viewKey = null;
     await saveSettings();
-    location.hash = '#/plan';
+    const room = groupById(b.dataset.g)?.room;
+    location.hash = roomById(room) ? `#/raum/${encodeURIComponent(room)}` : '#/plan';
   });
   $('#restoreFile').addEventListener('change', async (e) => {
     const f = e.target.files[0];
@@ -138,7 +150,7 @@ export function renderResults(main) {
   const rooms = App.tour.rooms.filter((r) => isMarkable(r) && (r.id === group.room || res.marks.some((m) => m.room === r.id)));
 
   main.innerHTML = `<div class="res-root">
-  <div class="bar no-print"><a class="btn" href="#/plan">Zum Grundriss</a>
+  <div class="bar no-print"><a class="btn" href="${group.room && roomById(group.room) ? `#/raum/${encodeURIComponent(group.room)}` : '#/plan'}">Zurück zum Entwurf</a>
     <span class="grow"></span>
     <button type="button" class="btn" id="rPrint">Drucken / als PDF</button>
     <button type="button" class="btn" id="rExport">Als Datei speichern</button>

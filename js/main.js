@@ -15,11 +15,11 @@ function renderHeader(name) {
   const g = currentGroup();
   const t = App.teacher;
   const ph = App.settings.phase;
-  $('#top').innerHTML = `<a class="brand" href="#/plan">${esc(App.tour.title)}</a>
+  $('#top').innerHTML = `<a class="brand" href="#/start">${esc(App.tour.title)}</a>
     <nav class="hmeta" aria-label="Navigation">
       <div class="seg" role="group" aria-label="Phase">
-        <button type="button" data-phase="1" aria-pressed="${ph === 1}">Erarbeitung 1: Markieren</button>
-        <button type="button" data-phase="2" aria-pressed="${ph === 2}">Erarbeitung 2: Einordnen</button>
+        <button type="button" data-phase="1" aria-pressed="${ph === 1}">1 · Markieren</button>
+        <button type="button" data-phase="2" aria-pressed="${ph === 2}">2 · Einordnen</button>
       </div>
       <a class="pill${name === 'start' ? ' on' : ''}" href="#/start">${g ? `Gruppe ${esc(g.name)}` : 'Gruppe wählen'}</a>
       <a class="pill${name === 'ergebnis' ? ' on' : ''}" href="#/ergebnis">Ergebnis</a>
@@ -65,13 +65,15 @@ export function route() {
   destroyStation();
   closeSheet();
   const [rawName, arg] = location.hash.replace(/^#\/?/, '').split('/');
-  let name = rawName || (currentGroup() ? 'plan' : 'start');
+  let name = rawName || 'start';
+  let arg2 = arg;
+  if (!rawName && currentGroup() && roomById(currentGroup().room)) { name = 'raum'; arg2 = currentGroup().room; }
   const t = App.teacher;
   if ((name === 'editor' || name === 'auswertung' || name === 'loesungen') && !t.unlocked) {
     toast('Bitte melden Sie sich zuerst unten auf der Startseite unter „Lehrkraft“ mit dem Passwort an.');
     name = 'start';
   }
-  const routeKey = `${name}/${arg || ''}`;
+  const routeKey = `${name}/${arg2 || ''}`;
   const sameRoute = routeKey === currentRoute;
   currentRoute = routeKey;
   renderHeader(name);
@@ -80,7 +82,7 @@ export function route() {
   try {
     if (name === 'plan') renderPlan(main);
     else if (name === 'raum') {
-      const r = roomById(decodeURIComponent(arg || ''));
+      const r = roomById(decodeURIComponent(arg2 || ''));
       if (r) renderStation(main, r);
       else renderPlan(main);
     } else if (name === 'ergebnis') renderResults(main);
